@@ -12,6 +12,12 @@ export function normalizeBatch(input:BatchDetailOptions):BatchDetailOptions {
   return out;
 }
 export interface SearchOptions {response_mode?:string;max_snippet_chars?:number}
+export function normalizeSearchOptions<T extends SearchOptions>(input:T):T {
+  const normalized=(input.response_mode===undefined||input.response_mode==="")&&input.max_snippet_chars!==undefined
+    ? {...input,response_mode:"snippet"}:input;
+  validateSearchOptions(normalized);
+  return normalized;
+}
 export function validateSearchOptions(input:SearchOptions):void {
   if(input.response_mode===undefined&&input.max_snippet_chars===undefined)return;
   if(input.response_mode!=="snippet"&&input.response_mode!=="compact")throw new Error("response_mode must be snippet or compact when requesting snippets");

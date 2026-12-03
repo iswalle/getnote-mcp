@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {verifyCompact,compactToolResult} from '../dist/compact.js';
-import {normalizeBatch,validateSearchOptions} from '../dist/experience.js';
+import {normalizeBatch,normalizeSearchOptions,validateSearchOptions} from '../dist/experience.js';
 import {discoveryContract} from '../dist/discovery.js';
 test('compact opt-in is strict, preserving legacy and real filters',()=>{
  assert.equal(normalizeBatch({ids:['9007199254740993']}).response_mode,undefined);
@@ -25,4 +25,14 @@ test('serialized tool boundary includes UTF8 and escaping',()=>{
   if(!r.isError)assert.deepEqual(JSON.parse(r.content[0].text),value);
   else assert.equal(JSON.parse(r.content[0].text).reason,'compact_response_too_large');
  }
+});
+
+test('length-only normalization preserves input and explicit modes',()=>{
+ const input={query:'工作\n会议',topic_id:'9007199254740993',max_snippet_chars:400,future:true};
+ assert.deepEqual(normalizeSearchOptions(input),{...input,response_mode:'snippet'});
+ assert.equal(input.response_mode,undefined);
+ assert.equal(normalizeSearchOptions({...input,response_mode:'compact'}).response_mode,'compact');
+ assert.equal(normalizeSearchOptions({query:'old'}).response_mode,undefined);
+ for(const max_snippet_chars of [0,99,1001,1.5])assert.throws(()=>normalizeSearchOptions({...input,max_snippet_chars}));
+ assert.throws(()=>normalizeSearchOptions({...input,response_mode:'bad'}));
 });

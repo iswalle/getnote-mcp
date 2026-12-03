@@ -149,8 +149,8 @@ const knowledgeLookupProperties = {
   page_size: noteDiscoveryProperties.page_size,
 };
 const snippetProperties={
-  response_mode:{type:"string",enum:["snippet","compact"],description:"推荐显式compact，兼容snippet；不传保持旧正文。需search.snippet.v1，不支持课程内语义筛选"},
-  max_snippet_chars:{type:"integer",minimum:100,maximum:1000,description:"每个命中的Unicode码点上限，默认400；需response_mode=snippet或compact，full只表示完整片段"},
+  response_mode:{type:"string",enum:["snippet","compact"],description:"推荐显式compact，兼容snippet；只传max_snippet_chars默认snippet，两项都不传保持旧正文。需search.snippet.v1，不支持课程内语义筛选"},
+  max_snippet_chars:{type:"integer",minimum:100,maximum:1000,description:"每个命中的Unicode码点上限，默认400；单独传此参数默认snippet；两项都不传保持旧行为，full只表示完整片段；引用原话或精确数字前须核对原文"},
 };
 
 const TOOLS: Tool[] = [

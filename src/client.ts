@@ -2,7 +2,7 @@ import {verifyCompact} from "./compact";
 import {outlineInput,sectionInput,verifyPage,SectionInput,SectionResponse} from "./progressive";
 import axios, { AxiosInstance, AxiosError } from "axios";
 import { discoveryContract, verifyDiscovery, NoteDiscoveryOptions, LookupOptions, DiscoveryKind } from "./discovery";
-import {BatchDetailOptions,SearchOptions,normalizeBatch,validateSearchOptions,verifyExperience} from "./experience";
+import {BatchDetailOptions,SearchOptions,normalizeBatch,normalizeSearchOptions,verifyExperience} from "./experience";
 import {readRetryDelay,waitForReadRetry,operationBucket} from "./read-retry";
 
 import {authorizationIdentity,inAuthorizationQueue,learnPolicy,learnRate,learnCooldown,pace} from "./admission";
@@ -636,13 +636,13 @@ export class GetNoteClient {
   // ─── Recall / Search ─────────────────────────────────────────────────────
 
   async recall(body: { query: string; top_k?: number }&SearchOptions) {
-    validateSearchOptions(body);
-    return this.request<RecallResp>("POST", "/resource/recall", undefined, body);
+    const normalized = normalizeSearchOptions(body);
+    return this.request<RecallResp>("POST", "/resource/recall", undefined, normalized);
   }
 
   async recallKnowledge(body: { topic_id: string; query: string; top_k?: number }&SearchOptions) {
-    validateSearchOptions(body);
-    return this.request<RecallResp>("POST", "/resource/recall/knowledge", undefined, body);
+    const normalized = normalizeSearchOptions(body);
+    return this.request<RecallResp>("POST", "/resource/recall/knowledge", undefined, normalized);
   }
 }
 
