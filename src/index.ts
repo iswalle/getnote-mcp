@@ -7,6 +7,7 @@
  *   or pass --api-key and --client-id flags
  */
 
+import {compactToolResult} from "./compact";
 import {chapterEndTimes} from "./chapters.js";
 import {progressiveTools,canonicalNames,legacyToolName,serverInstructions,outlineInput,sectionInput} from "./progressive.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -148,8 +149,8 @@ const knowledgeLookupProperties = {
   page_size: noteDiscoveryProperties.page_size,
 };
 const snippetProperties={
-  response_mode:{type:"string",enum:["snippet"],description:"显式摘要模式；不传保持旧正文。需search.snippet.v1，不支持课程内语义筛选"},
-  max_snippet_chars:{type:"integer",minimum:100,maximum:1000,description:"每个命中的Unicode码点上限，默认400；需response_mode=snippet，full只表示完整片段"},
+  response_mode:{type:"string",enum:["snippet","compact"],description:"推荐显式compact，兼容snippet；不传保持旧正文。需search.snippet.v1，不支持课程内语义筛选"},
+  max_snippet_chars:{type:"integer",minimum:100,maximum:1000,description:"每个命中的Unicode码点上限，默认400；需response_mode=snippet或compact，full只表示完整片段"},
 };
 
 const TOOLS: Tool[] = [
@@ -161,8 +162,8 @@ const TOOLS: Tool[] = [
   },
   {
     name:"get_notes",
-    description:"单次后端批量读取最多20个去重个人笔记ID，保持顺序。默认content/ref_content/reference，original需显式选择；引用原文ref_content，content是评论。默认32000/最多64000Unicode码点及1MiB。逐条保留ok/unavailable/failed/deferred_budget、content_state、pending_ids和partial，成功调用不代表每条读完；整条超预算按需改用get_note_outline和read_note_section，不自动并发20次。不批量开放知识库共享权限。需note.batch_detail.v1。",
-    inputSchema:{type:"object",properties:{ids:{type:"array",items:{type:"string",description:"正int64十进制字符串，不能传JS Number"},minItems:1,maxItems:200},fields:{type:"array",items:{type:"string",enum:["content","ref_content","reference","original"]}},max_total_chars:{type:"integer",minimum:1,maximum:64000,description:"正文Unicode码点预算，默认32000；不会截断成功项"}},required:["ids"],additionalProperties:false},
+    description:"单次后端批量读取最多20个去重个人笔记ID，保持顺序。默认content/ref_content/reference，original需显式选择；引用原文ref_content，content是评论。推荐response_mode=compact、max_total_chars=8000。旧模式默认32000/最多64000Unicode码点及1MiB。逐条保留ok/unavailable/failed/deferred_budget、content_state、pending_ids和partial，成功调用不代表每条读完；整条超预算按需改用get_note_outline和read_note_section，不自动并发20次。不批量开放知识库共享权限。需note.batch_detail.v1。",
+    inputSchema:{type:"object",properties:{response_mode:{type:"string",enum:["compact"],description:"显式精简；推荐max_total_chars=8000，不传保持旧行为"},ids:{type:"array",items:{type:"string",description:"正int64十进制字符串，不能传JS Number"},minItems:1,maxItems:200},fields:{type:"array",items:{type:"string",enum:["content","ref_content","reference","original"]}},max_total_chars:{type:"integer",minimum:1,maximum:64000,description:"正文Unicode码点预算，默认32000；不会截断成功项"}},required:["ids"],additionalProperties:false},
   },
   // ── Notes ──
   {
@@ -173,6 +174,7 @@ const TOOLS: Tool[] = [
       type: "object" as const,
       properties: {
         ...noteDiscoveryProperties,
+        response_mode:{type:"string",enum:["compact"],description:"精简定位信息，推荐首屏page_size=10；不传保持旧行为"},
         cursor: {
           type: "string",
           description: "首次省略。来源/类型/时间等新筛选使用pagination.next_cursor，保持原条件和page_size，直到has_more=false；仅旧默认列表沿旧响应cursor继续。不转换、不复用其他来源游标。",
@@ -1204,6 +1206,7 @@ async function main() {
 
     try {
       const result = await handleTool(legacyToolName(name), input, client.withSignal(extra.signal));
+      if(input.response_mode==="compact" && ["list_notes","get_notes","recall","recall_knowledge"].includes(legacyToolName(name))) return compactToolResult(result);
       const batch = result as { failed_note_ids?: unknown[] } | null;
       const rejected = (name === "batch_add_notes_to_topic" || name === "remove_note_from_topic")
         && Array.isArray(batch?.failed_note_ids) && batch.failed_note_ids.length > 0;

@@ -1,3 +1,4 @@
+import {verifyCompact} from "./compact";
 import {outlineInput,sectionInput,verifyPage,SectionInput,SectionResponse} from "./progressive";
 import axios, { AxiosInstance, AxiosError } from "axios";
 import { discoveryContract, verifyDiscovery, NoteDiscoveryOptions, LookupOptions, DiscoveryKind } from "./discovery";
@@ -299,6 +300,7 @@ export class GetNoteClient {
 
       if (contract) verifyDiscovery(body, contract);
       verifyExperience(body,path,data);
+      verifyCompact(body, method==="GET"?params?.response_mode:(data as {response_mode?:string}|undefined)?.response_mode);
       // Keep the verified envelope capabilities visible to the Agent.
       if (body.meta?.capabilities && typeof body.data === "object" && body.data !== null && !Array.isArray(body.data)) {
         return { ...body.data, meta: body.meta };
