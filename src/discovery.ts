@@ -14,7 +14,7 @@ export const noteSelectors = {
   record_updated_from: text.optional(), record_updated_to: text.optional(),
 };
 export type NoteDiscoveryOptions = z.infer<ReturnType<typeof noteSchema>>;
-function noteSchema() { return z.object({ ...noteSelectors, page: integer.optional(), cursor: z.string().min(1).optional() }).strict(); }
+function noteSchema() { return z.object({ ...noteSelectors, response_mode:z.literal("compact").optional(), page: integer.optional(), cursor: z.string().min(1).optional() }).strict(); }
 const lookupSchema = z.object({ page: integer.optional(), scope: z.enum(["DEFAULT", "CUSTOMER", "BOOKSPACE", "TEAMSPACE"]).optional(), query: text.optional(), author: text.optional(), book_id: text.optional(), page_size: integer.max(100).optional() }).strict();
 export type LookupOptions = z.infer<typeof lookupSchema>;
 export type DiscoveryKind = "notes" | "topicNotes" | "topics" | "detail" | "references";
@@ -59,6 +59,7 @@ export function discoveryContract(kind: DiscoveryKind, input: Record<string, unk
     for (const key of ["query", "author"]) if (typeof params[key] === "string") params[key] = normalizeLookup(params[key] as string);
   } else {
     params = { page_size: 20, ...(kind === "topicNotes" ? { page: 1 } : {}), ...noteSchema().parse(values) };
+    if (kind === "topicNotes" && params.response_mode) throw new Error("compact mode is supported by list_notes, not list_topic_notes");
     if (kind === "topicNotes" && !params.topic_id) throw new Error("topic_id is required");
     if (params.page && (!params.topic_id || params.cursor)) throw new Error("page requires topic_id and cannot be combined with cursor");
     if(params.reference_course_type||params.reference_course_id){
@@ -74,7 +75,7 @@ export function discoveryContract(kind: DiscoveryKind, input: Record<string, unk
     for (const key of times) if (typeof params[key] === "string") { const t = timestamp(params[key] as string); params[key] = t.text; epochs[key] = t.epoch; }
     for (const prefix of ["created", "edited", "record_updated"]) if (epochs[prefix + "_from"] !== undefined && epochs[prefix + "_to"] !== undefined && epochs[prefix + "_from"] >= epochs[prefix + "_to"]) throw new Error("time interval must have from < to");
   }
-  for (const [key, value] of Object.entries(params)) if (!["cursor", "page", "page_size"].includes(key)) filters[key] = String(value);
+  for (const [key, value] of Object.entries(params)) if (!["cursor", "page", "page_size", "response_mode"].includes(key)) filters[key] = String(value);
   const capabilities = ["pagination.v1"];
   if(kind==="references")capabilities.push("reference.resources.v1");
   else if (kind === "topics") capabilities.push("knowledge.lookup.v1");

@@ -1,7 +1,8 @@
+import {verifyCompact} from "./compact";
 import {outlineInput,sectionInput,verifyPage,SectionInput,SectionResponse} from "./progressive";
 import axios, { AxiosInstance, AxiosError } from "axios";
 import { discoveryContract, verifyDiscovery, NoteDiscoveryOptions, LookupOptions, DiscoveryKind } from "./discovery";
-import {BatchDetailOptions,SearchOptions,normalizeBatch,validateSearchOptions,verifyExperience} from "./experience";
+import {BatchDetailOptions,SearchOptions,normalizeBatch,normalizeSearchOptions,verifyExperience} from "./experience";
 import {readRetryDelay,waitForReadRetry,operationBucket} from "./read-retry";
 
 import {authorizationIdentity,inAuthorizationQueue,learnPolicy,learnRate,learnCooldown,pace} from "./admission";
@@ -299,6 +300,7 @@ export class GetNoteClient {
 
       if (contract) verifyDiscovery(body, contract);
       verifyExperience(body,path,data);
+      verifyCompact(body, method==="GET"?params?.response_mode:(data as {response_mode?:string}|undefined)?.response_mode);
       // Keep the verified envelope capabilities visible to the Agent.
       if (body.meta?.capabilities && typeof body.data === "object" && body.data !== null && !Array.isArray(body.data)) {
         return { ...body.data, meta: body.meta };
@@ -634,13 +636,13 @@ export class GetNoteClient {
   // ─── Recall / Search ─────────────────────────────────────────────────────
 
   async recall(body: { query: string; top_k?: number }&SearchOptions) {
-    validateSearchOptions(body);
-    return this.request<RecallResp>("POST", "/resource/recall", undefined, body);
+    const normalized = normalizeSearchOptions(body);
+    return this.request<RecallResp>("POST", "/resource/recall", undefined, normalized);
   }
 
   async recallKnowledge(body: { topic_id: string; query: string; top_k?: number }&SearchOptions) {
-    validateSearchOptions(body);
-    return this.request<RecallResp>("POST", "/resource/recall/knowledge", undefined, body);
+    const normalized = normalizeSearchOptions(body);
+    return this.request<RecallResp>("POST", "/resource/recall/knowledge", undefined, normalized);
   }
 }
 
