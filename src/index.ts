@@ -137,7 +137,7 @@ const noteDiscoveryProperties = {
   reference_resource_id: { type: "string", description: "引用资源 ID，必须字符串；同时传 source 和 reference_resource_type" },
   reference_course_type:{type:"string",description:"课程容器类型，当前66；与reference_course_id配对，source=dedao，个人笔记，不与topic_id组合"},
   reference_course_id:{type:"string",description:"真实课程容器ID字符串，来自list_reference_resources；不使用课节resource_id替代"},
-  reference_article_url: { type: "string", description: "文章 URL 精确筛选，保留 query 和 fragment" },
+  reference_article_url: { type: "string", description: "按得到课节链接筛选笔记，支持跳转到课节的得到官方短链。课程主页和站外链接会报参数错误。" },
   topic_id: { type: "string", description: "知识库 ID，限定授权范围" },
   page_size: { type: "integer", minimum: 1, maximum: 100, description: "每页 1–100 条，默认 20" },
   ...Object.fromEntries(["created_from", "created_to", "edited_from", "edited_to", "record_updated_from", "record_updated_to"].map(key => [key, { type: "string", description: "RFC3339 带时区，from 包含、to 不包含；三种时间轴独立" }])),
