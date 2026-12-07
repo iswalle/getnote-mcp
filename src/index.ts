@@ -137,7 +137,7 @@ const noteDiscoveryProperties = {
   reference_resource_id: { type: "string", description: "引用资源 ID，必须字符串；同时传 source 和 reference_resource_type" },
   reference_course_type:{type:"string",description:"课程容器类型，当前66；与reference_course_id配对，source=dedao，个人笔记，不与topic_id组合"},
   reference_course_id:{type:"string",description:"真实课程容器ID字符串，来自list_reference_resources；不使用课节resource_id替代"},
-  reference_article_url: { type: "string", description: "文章 URL 精确筛选，保留 query 和 fragment" },
+  reference_article_url: { type: "string", description: "按得到课节链接筛选笔记，支持跳转到课节的得到官方短链。课程主页和站外链接会报参数错误。" },
   topic_id: { type: "string", description: "知识库 ID，限定授权范围" },
   page_size: { type: "integer", minimum: 1, maximum: 100, description: "每页 1–100 条，默认 20" },
   ...Object.fromEntries(["created_from", "created_to", "edited_from", "edited_to", "record_updated_from", "record_updated_to"].map(key => [key, { type: "string", description: "RFC3339 带时区，from 包含、to 不包含；三种时间轴独立" }])),
@@ -475,10 +475,12 @@ const TOOLS: Tool[] = [
   },
   {
     name: "list_topic_directories",
-    description: "浏览知识库文件夹结构及当前目录下的笔记等资源。支持个人、书籍、客户档案和团队知识库。",
+    description: "分页浏览知识库文件夹和当前目录资源，默认每页 20 条。找到目标即可停止；需继续时使用 pagination.next_page，保持知识库、目录和 page_size 不变。",
     inputSchema: { type: "object" as const, properties: {
       topic_id: { type: "string", description: "知识库 ID" },
       directory_id: { type: "string", description: "目录 ID；不传表示根目录" },
+      page: { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER, description: "页码，默认 1" },
+      page_size: { type: "integer", minimum: 1, maximum: 100, description: "目录和资源合计每页条数，默认 20" },
     }, required: ["topic_id"] },
   },
   {
@@ -560,7 +562,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: "upload_knowledge_file",
-    description: recoveryDescription+"OSS 直传成功后将原文件加入知识库，只接收元数据，不接收本地路径或 base64。返回处理中的资源不等于入库成功；用 list_topic_directories 查询同一 ID，直到 SUCCESS 或 FAIL。",
+    description: recoveryDescription+"OSS 直传成功后将原文件加入知识库，只接收元数据，不接收本地路径或 base64。返回处理中的资源不等于入库成功；用 list_topic_directories 按页查找同一 ID，直到 SUCCESS 或 FAIL。",
     inputSchema: { type: "object", additionalProperties: false, properties: { topic_id: { type: "string" }, directory_id: { type: "string" }, file_name: { type: "string" }, file_type: { type: "string" }, md5: { type: "string" }, url: { type: "string" } }, required: ["topic_id", "directory_id", "file_name", "file_type", "md5", "url"] },
   },
   // ── Image ──
@@ -1019,7 +1021,12 @@ async function handleTool(
       });
     }
     case "list_topic_directories": {
-      return client.listTopicDirectories({ topic_id: input.topic_id as string, directory_id: input.directory_id as string | undefined });
+      return client.listTopicDirectories({
+        topic_id: input.topic_id as string,
+        directory_id: input.directory_id as string | undefined,
+        page: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER).optional().parse(input.page),
+        page_size: z.number().int().min(1).max(100).optional().parse(input.page_size),
+      });
     }
     case "create_topic_directory": {
       return client.createTopicDirectory({ topic_id: input.topic_id as string, name: input.name as string, parent_id: input.parent_id as string | undefined });

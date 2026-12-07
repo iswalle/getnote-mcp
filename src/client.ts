@@ -519,7 +519,7 @@ export class GetNoteClient {
     );
   }
 
-  async listTopicDirectories(params: { topic_id: string; directory_id?: string }) {
+  async listTopicDirectories(params: { topic_id: string; directory_id?: string; page?: number; page_size?: number }) {
     return this.request<KnowledgeDirectoryListResp>(
       "GET", "/resource/knowledge/directories", params
     );
@@ -944,6 +944,12 @@ export interface KnowledgeDirectoryListResp {
     status: string;
   }>;
   total: number;
+  pagination?: {
+    page: number;
+    page_size: number;
+    has_more: boolean;
+    next_page?: number;
+  };
 }
 
 export interface QuotaInfo {
