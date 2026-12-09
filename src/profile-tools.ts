@@ -1,0 +1,106 @@
+import type {Tool} from "@modelcontextprotocol/sdk/types.js";
+export const profileTools: Tool[] = [
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：向已有笔记末尾补充新进展，保留原文；例如‘把今天的项目进展追加到周报’。先读取目标笔记并向用户确认新增内容，再调用；只需已有note.content.write权限，缺少时才补授权。不会替换原文或自动重试。遇到note_saving，可稍后原样重试；版本冲突或结果不确定时先查原笔记核对，不能换编号或版本盲目再写。修改旧内容仍用update_note。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "description": "目标笔记ID字符串，先get_note核实目标和原文",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "content": {
+          "type": "string",
+          "description": "仅本次新增正文，不要重传整篇笔记；原文保留，以两个换行连接；最多1MiB UTF-8"
+        },
+        "expected_version": {
+          "type": "integer",
+          "description": "get_note返回的数字version，不是分段读取的字符串版本；版本冲突后不得自动更换重写",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "client_request_id": {
+          "type": "string",
+          "description": "本次操作的唯一编号，1至128个字母数字或._:-；重试必须保持编号、内容、版本完全一致",
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+        }
+      },
+      "required": [
+        "note_id",
+        "content",
+        "expected_version",
+        "client_request_id"
+      ],
+      "additionalProperties": false
+    },
+    "name": "append_note"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取记忆资产各来源的数量；笔记数看 note，不能把 total 当笔记数。用户问‘我的得到大脑里有什么、记了多少’时，读取当前授权用户的记忆资产数量。需要 user.memory.stats.read；只返回统计，不读取画像或记忆正文。memory_assets.total 是学习留痕总量，绝不是笔记数量，也不是各项之和；笔记数量只用 note，knowledge 是知识库内容条数而非库数，dedao 是得到学习记录，recorder 是录音卡笔记。has_dedao=false 只表示未绑定得到账号。调用失败须说暂未取到，不能当作零；各来源分开说明，不自行加总。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "get_memory_assets"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取小步眼中的你（AI 个人画像），适用于‘你了解我吗’或需要个人背景的工作决策。仅在用户询问‘你了解我吗’，或决策、述职、转岗等需要个人背景时读取当前授权用户的‘小步眼中的你’。需要 user.profile.read；只读已有画像，不生成，不返回记忆条数。画像是 AI 总结，不是已核实事实；仅引用相关内容并注明来源，用户最新陈述优先，写入可直接发送的话术前先核实。profile_available=false 时按 not_member、not_generated、generating 说明；不要搜笔记拼凑画像，也不要自动贴开通链接。查积累条数用 get_memory_assets。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "get_user_profile"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：查看我的笔记标签及其真实ID，供按标签查笔记使用。按标签名前缀查询或分页列出当前用户标签，返回真实id/name/type。将id传入list_notes或list_knowledge_base_notes的tag_id；has_more=true时page加1，保留query和page_size。系统标签可查询，不代表可修改；不创建标签。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "标签名前缀，最多64字；省略则列全部标签"
+        },
+        "page": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "description": "从1开始，按has_more翻页，最多100000",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "page_size": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "description": "1至100，默认50",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    },
+    "name": "list_note_tags"
+  }
+];
