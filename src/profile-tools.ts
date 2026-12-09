@@ -46,7 +46,7 @@ export const profileTools: Tool[] = [
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取记忆资产各来源的数量；笔记数看 note，不能把 total 当笔记数。用户问‘我的得到大脑里有什么、记了多少’时，读取当前授权用户的记忆资产数量。需要 user.memory.stats.read；只返回统计，不读取画像或记忆正文。memory_assets.total 是学习留痕总量，绝不是笔记数量，也不是各项之和；笔记数量只用 note，knowledge 是知识库内容条数而非库数，dedao 是得到学习记录，recorder 是录音卡笔记。has_dedao=false 只表示未绑定得到账号。调用失败须说暂未取到，不能当作零；各来源分开说明，不自行加总。",
+    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取记忆资产各来源的数量；笔记数看 note，不能把 total 当笔记数。用户问‘我有多少条笔记’或‘各来源分别有多少条内容’时，读取当前授权用户的记忆资产数量。需要 user.memory.stats.read；只返回统计，不读取画像或记忆正文。只返回当前各来源数量，不返回具体记忆、工作经历或按日期排列的时间线，也不能据此推断跨设备记忆同步。没有日期筛选或历史对比，不能用这些累计数量回答“本周新增多少”。memory_assets.total 是学习留痕总量，绝不是笔记数量，也不是各项之和；笔记数量只用 note，knowledge 是知识库内容条数而非库数，dedao 是得到学习记录，recorder 是录音卡笔记。has_dedao=false 只表示未绑定得到账号。调用失败须说暂未取到，不能当作零；各来源分开说明，不自行加总。",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false
@@ -59,7 +59,7 @@ export const profileTools: Tool[] = [
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取小步眼中的你（AI 个人画像），适用于‘你了解我吗’或需要个人背景的工作决策。仅在用户询问‘你了解我吗’，或决策、述职、转岗等需要个人背景时读取当前授权用户的‘小步眼中的你’。需要 user.profile.read；只读已有画像，不生成，不返回记忆条数。画像是 AI 总结，不是已核实事实；仅引用相关内容并注明来源，用户最新陈述优先，写入可直接发送的话术前先核实。profile_available=false 时按 not_member、not_generated、generating 说明；不要搜笔记拼凑画像，也不要自动贴开通链接。查积累条数用 get_memory_assets。",
+    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取小步眼中的你（AI 个人画像），适用于‘你了解我吗’或需要个人背景的工作决策。仅在用户询问‘你了解我吗’，或决策、述职、转岗等需要个人背景时读取当前授权用户的‘小步眼中的你’。需要 user.profile.read；只读已有画像，不生成，不返回记忆条数。画像是 AI 总结，不是已核实事实；仅引用相关内容并注明来源，用户最新陈述优先，写入可直接发送的话术前先核实。会员和非会员均可按授权读取已有画像，is_member 仅为信息，不作为读取门槛；不会生成或刷新画像。profile_available=false 时按 not_generated、generating、error 等实际原因说明；若旧服务仍返回 not_member，说明服务策略尚未同步，不自行判断用户需要购买会员。；不要搜笔记拼凑画像，也不要自动贴开通链接。查积累条数用 get_memory_assets。",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false
