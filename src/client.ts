@@ -1,3 +1,4 @@
+import {appendInput,tagsInput} from "./profile-input";
 import {verifyCompact} from "./compact";
 import {outlineInput,sectionInput,verifyPage,SectionInput,SectionResponse} from "./progressive";
 import axios, { AxiosInstance, AxiosError } from "axios";
@@ -341,6 +342,10 @@ export class GetNoteClient {
     verifyPage(result,input);return result;
   }
 
+  async getUserProfile() {return this.request<Record<string,unknown>>("GET","/resource/user/profile");}
+  async getMemoryAssets() {return this.request<Record<string,unknown>>("GET","/resource/user/memory-assets");}
+  async appendNote(body:unknown) {return this.request<Record<string,unknown>>("POST","/resource/note/append",undefined,appendInput.parse(body));}
+  async listNoteTags(params:unknown) {const p=tagsInput.parse(params);return this.request<Record<string,unknown>>("GET","/resource/note/tags",{...p,page:p.page??1,page_size:p.page_size??50});}
   async listNotes(params: NoteDiscoveryOptions) {
     return this.request<ListNotesResp>("GET", "/resource/note/list", { ...params });
   }

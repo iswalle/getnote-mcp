@@ -5,6 +5,8 @@ const text = z.string().trim().min(1);
 const integer = z.number().int().positive();
 const times = ["created_from", "created_to", "edited_from", "edited_to", "record_updated_from", "record_updated_to"] as const;
 export const noteSelectors = {
+  title:z.string().refine(v=>v.trim().length>0&&!v.includes("\0")&&Array.from(v).length<=256).optional(),
+  title_match:z.enum(["exact","prefix","contains"]).optional(), tag_id:text.optional(),
   source: text.optional(), note_type: text.optional(),
   reference_resource_type: text.optional(), reference_resource_id: text.optional(),
   reference_course_type: text.optional(), reference_course_id: text.optional(),
@@ -59,6 +61,9 @@ export function discoveryContract(kind: DiscoveryKind, input: Record<string, unk
     for (const key of ["query", "author"]) if (typeof params[key] === "string") params[key] = normalizeLookup(params[key] as string);
   } else {
     params = { page_size: 20, ...(kind === "topicNotes" ? { page: 1 } : {}), ...noteSchema().parse(values) };
+    if(params.title!==undefined)params.title_match??="exact";
+    else if(params.title_match!==undefined)throw new Error("title_match requires title");
+    if(params.tag_id){if(decimalID(String(params.tag_id))!==params.tag_id||params.reference_course_id)throw new Error("invalid tag ID or incompatible course filter");}
     if (kind === "topicNotes" && params.response_mode) throw new Error("compact mode is supported by list_notes, not list_topic_notes");
     if (kind === "topicNotes" && !params.topic_id) throw new Error("topic_id is required");
     if (params.page && (!params.topic_id || params.cursor)) throw new Error("page requires topic_id and cannot be combined with cursor");

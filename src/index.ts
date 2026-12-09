@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {profileTools} from "./profile-tools";
+import {noUserArgs} from "./profile-input";
 /**
  * getnote-mcp — MCP server for Get笔记 (GetNotes) Open API
  *
@@ -130,6 +132,9 @@ function snowflakeID(value: unknown, field: string): string | number {
 // ─── Tool Definitions ────────────────────────────────────────────────────────
 
 const noteDiscoveryProperties = {
+ title:{type:"string",description:"笔记标题原样匹配，与其他条件AND；不做语义搜索"},
+ title_match:{type:"string",enum:["exact","prefix","contains"],description:"默认exact；需title；百分号与下划线按字面匹配"},
+ tag_id:{type:"string",description:"list_note_tags 返回的真实标签ID字符串；不与课程ID组合"},
   page: { type: "integer", minimum: 1, description: "知识库内可用页码；与 cursor 互斥" },
   source: { type: "string", description: "笔记真实来源精确筛选：vendor_moan=AI录音台/墨案MOAN录音台，getseed=GetSeed录音卡（长录音与闪念），dedao=得到。查设备全部笔记只加来源，不额外限定audio/meeting；未限定设备时不加设备来源。" },
   note_type: { type: "string", description: "真实类型精确筛选：ref=引用划线，audio=即时/普通录音，local_audio=上传音频文件，class_audio=自己录制的课堂笔记，meeting=会议，internal_record=内录，recorder_audio/recorder_flash_audio=录音卡长录音/闪念。录音不默认限定dedao或课程。" },
@@ -154,6 +159,7 @@ const snippetProperties={
 };
 
 const TOOLS: Tool[] = [
+  ...profileTools,
   ...progressiveTools,
   {
     name:"list_reference_resources",
@@ -880,6 +886,10 @@ async function handleTool(
     case "list_reference_resources":return client.listReferenceResources(input as Parameters<GetNoteClient["listReferenceResources"]>[0]);
     case "get_notes":return client.getNotes(input as Parameters<GetNoteClient["getNotes"]>[0]);
     // ── Notes ──
+    case "get_user_profile": {noUserArgs.parse(input);return client.getUserProfile();}
+    case "get_memory_assets": {noUserArgs.parse(input);return client.getMemoryAssets();}
+    case "append_note": return client.appendNote(input);
+    case "list_note_tags": return client.listNoteTags(input);
     case "list_notes": {
       const cursor = (input.cursor as string | undefined);
       return client.listNotes({ ...input, cursor: cursor === "0" ? undefined : cursor });
