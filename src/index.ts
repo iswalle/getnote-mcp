@@ -2,7 +2,7 @@
 import {profileTools} from "./profile-tools";
 import {noUserArgs} from "./profile-input";
 /**
- * getnote-mcp — MCP server for Get笔记 (GetNotes) Open API
+ * getnote-mcp — MCP server for 得到大脑 OpenAPI
  *
  * Usage:
  *   GETNOTE_API_KEY=your_key GETNOTE_CLIENT_ID=your_client_id node dist/index.js
@@ -1205,6 +1205,7 @@ async function main() {
   const server = new Server(
     {
       name: "getnote-mcp",
+      title: "得到大脑",
       version: SERVER_VERSION,
     },
     {

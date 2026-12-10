@@ -1,6 +1,6 @@
 [![MseeP.ai Security Assessment Badge](https://mseep.net/pr/iswalle-getnote-mcp-badge.png)](https://mseep.ai/app/iswalle-getnote-mcp)
 
-# 得到大脑（Get笔记）MCP Server
+# 得到大脑 MCP Server
 
 让支持 MCP 的 AI 工具（Claude Desktop、Cursor 等）直接读写你的得到大脑笔记：搜索、保存、阅读、整理知识库。
 
