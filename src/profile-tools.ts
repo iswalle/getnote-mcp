@@ -59,12 +59,23 @@ export const profileTools: Tool[] = [
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "得到大脑（Get笔记 / Get 笔记 / GetNote）：读取小步眼中的你（AI 个人画像），适用于‘你了解我吗’或需要个人背景的工作决策。仅在用户询问‘你了解我吗’，或决策、述职、转岗等需要个人背景时读取当前授权用户的‘小步眼中的你’。需要 user.profile.read；只读已有画像，不生成，不返回记忆条数。画像是 AI 总结，不是已核实事实；仅引用相关内容并注明来源，用户最新陈述优先，写入可直接发送的话术前先核实。会员和非会员均可按授权读取已有画像，is_member 仅为信息，不作为读取门槛；不会生成或刷新画像。profile_available=false 时按 not_generated、generating、error 等实际原因说明；若旧服务仍返回 not_member，说明服务策略尚未同步，不自行判断用户需要购买会员。；不要搜笔记拼凑画像，也不要自动贴开通链接。查积累条数用 get_memory_assets。",
+    "description": "读取当前授权用户已有的「小步眼中的你」个人画像，需要 user.profile.read。用户已明确要求读取或授权前已同意读取时可继续。仅完成授权、未表示要读时先征得同意。会员与非会员均可读已有画像，读取不会触发生成。画像是 AI 总结，用户最新陈述优先，写进可发送话术前核实。问数量请使用记忆统计工具。",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false
     },
     "name": "get_user_profile"
+  },
+  {
+    "name": "generate_user_profile",
+    "description": "申请首次生成当前用户的「小步眼中的你」画像，需要 user.profile.read。仅在用户明确要求或同意生成后调用。从已有画像返回 hit，生成已受理则返回 generating，提示几分钟后重新读取画像。失败或结果不明时不自动重试，暂不可生成时说明状态，不主动推荐购买会员。",
+    "inputSchema": { "type": "object", "additionalProperties": false },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": false
+    }
   },
   {
     "annotations": {

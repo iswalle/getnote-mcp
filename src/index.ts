@@ -886,6 +886,10 @@ async function handleTool(
     case "list_reference_resources":return client.listReferenceResources(input as Parameters<GetNoteClient["listReferenceResources"]>[0]);
     case "get_notes":return client.getNotes(input as Parameters<GetNoteClient["getNotes"]>[0]);
     // ── Notes ──
+    case "generate_user_profile": {
+      noUserArgs.parse(input);
+      return client.generateUserProfile();
+    }
     case "get_user_profile": {noUserArgs.parse(input);return client.getUserProfile();}
     case "get_memory_assets": {noUserArgs.parse(input);return client.getMemoryAssets();}
     case "append_note": return client.appendNote(input);

@@ -342,6 +342,10 @@ export class GetNoteClient {
     verifyPage(result,input);return result;
   }
 
+  async generateUserProfile() {
+    return this.request<Record<string, unknown>>("POST", "/resource/user/profile/generate", undefined, {}, undefined, false);
+  }
+
   async getUserProfile() {return this.request<Record<string,unknown>>("GET","/resource/user/profile");}
   async getMemoryAssets() {return this.request<Record<string,unknown>>("GET","/resource/user/memory-assets");}
   async appendNote(body:unknown) {return this.request<Record<string,unknown>>("POST","/resource/note/append",undefined,appendInput.parse(body));}

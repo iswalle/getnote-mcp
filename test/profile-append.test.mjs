@@ -22,3 +22,35 @@ test('title and tag queries are literal, reject missing or silently ignored sele
  assert.throws(()=>discoveryContract('notes',{title_match:'contains'}));assert.throws(()=>discoveryContract('notes',{tag_id:'09'}));
  assert.throws(()=>verifyDiscovery({meta:{capabilities:['pagination.v1','note.filters.v1','note.reference.v1']},data:{applied_filters:{}}},c),/did not apply/);
 });
+
+test('profile generation uses a separate non-read-only tool and does not retry', async () => {
+  const tool = profileTools.find(({ name }) => name === 'generate_user_profile');
+  assert.equal(tool.annotations.readOnlyHint, false);
+  assert.equal(tool.inputSchema.additionalProperties, false);
+
+  const calls = [];
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    calls.push([req.method, req.url, body]);
+    res.writeHead(429, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({
+      success: false,
+      error: {
+        code: 10202, reason: 'qps_exceeded', message: 'limited', retryable: true,
+        rate_limit_detail: {
+          dimension: 'qps', retryable: true,
+          request_execution: 'not_started', retry_action: 'retry_same_operation',
+        },
+      },
+    }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const client = new GetNoteClient('generation-test', 'client', `http://127.0.0.1:${server.address().port}`);
+    await assert.rejects(client.generateUserProfile(), /limited/);
+    assert.deepEqual(calls, [['POST', '/open/api/v1/resource/user/profile/generate', '{}']]);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
