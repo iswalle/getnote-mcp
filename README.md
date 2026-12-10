@@ -1,6 +1,6 @@
 [![MseeP.ai Security Assessment Badge](https://mseep.net/pr/iswalle-getnote-mcp-badge.png)](https://mseep.ai/app/iswalle-getnote-mcp)
 
-# 得到大脑（Get笔记）MCP Server
+# 得到大脑 MCP Server
 
 让支持 MCP 的 AI 工具（Claude Desktop、Cursor 等）直接读写你的得到大脑笔记：搜索、保存、阅读、整理知识库。
 
@@ -106,6 +106,8 @@ MIT
 旧授权和原有工具继续可用，只有使用新能力且缺少权限时才补授权。客户端更新不等于 WorkBuddy 平台已审核或移动端已完成真机验收。
 
 ## 画像和数量统计怎么用
+
+- “帮我生成小步眼中的你。” → 用户明确要求或确认后，用 `generate_user_profile` 申请首次生成，沿用画像权限。处理中可过几分钟再来查看。
 
 ### 怎么用这两项能力
 
