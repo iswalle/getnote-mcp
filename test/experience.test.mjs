@@ -38,6 +38,14 @@ test('course, batch and snippet contracts survive the actual stdio tools', async
   }
   for(const bad of ['old','ignored']){mode=bad;const r=await client.callTool({name:'list_notes',arguments:cases[1][1]});assert.equal(r.isError,true,`${bad} silently accepted course filter`)}
   mode='old';const legacy=await client.callTool({name:'recall',arguments:{query:'AI'}});assert.ok(!legacy.isError);assert.equal(requests.at(-1).body.response_mode,undefined);assert.equal(JSON.parse(legacy.content[0].text).results[0].content,'legacy body');
+  mode='supported';
+  for(const source of ['getseed','recording_station','earphones','vendor_moan','earclip']){
+    assert.ok(schemas.list_notes.properties.source.description.includes(source));
+    const result=await client.callTool({name:'list_notes',arguments:{source}});
+    assert.ok(!result.isError);
+    assert.equal(requests.at(-1).query.source,source);
+    assert.equal(requests.at(-1).query.note_type,undefined);
+   }
   const count=requests.length;const invalid=await client.callTool({name:'list_notes',arguments:{...cases[1][1],topic_id:'kb'}});assert.equal(invalid.isError,true);assert.equal(requests.length,count);
  }finally{await client.close();api.closeAllConnections();await new Promise(r=>api.close(r))}
 });

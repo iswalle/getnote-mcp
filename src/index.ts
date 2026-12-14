@@ -136,7 +136,7 @@ const noteDiscoveryProperties = {
  title_match:{type:"string",enum:["exact","prefix","contains"],description:"默认exact；需title；百分号与下划线按字面匹配"},
  tag_id:{type:"string",description:"list_note_tags 返回的真实标签ID字符串；不与课程ID组合"},
   page: { type: "integer", minimum: 1, description: "知识库内可用页码；与 cursor 互斥" },
-  source: { type: "string", description: "笔记真实来源精确筛选：vendor_moan=AI录音台/墨案MOAN录音台，getseed=GetSeed录音卡（长录音与闪念），dedao=得到。查设备全部笔记只加来源，不额外限定audio/meeting；未限定设备时不加设备来源。" },
+  source: { type: "string", description: "笔记真实来源精确筛选：recording_station=AI录音台/墨案MOAN录音台，getseed=GetSeed录音卡（长录音与闪念），earphones=耳机，兼容 vendor_moan（录音台）、earclip（耳机）。个人无需登记 SN。dedao=得到。查设备全部笔记只加来源，不额外限定audio/meeting；未限定设备时不加设备来源。" },
   note_type: { type: "string", description: "真实类型精确筛选：ref=引用划线，audio=即时/普通录音，local_audio=上传音频文件，class_audio=自己录制的课堂笔记，meeting=会议，internal_record=内录，recorder_audio/recorder_flash_audio=录音卡长录音/闪念。录音不默认限定dedao或课程。" },
   reference_resource_type: { type: "string", description: "引用资源类型，如 ebook、course_article、audio_book" },
   reference_resource_id: { type: "string", description: "引用资源 ID，必须字符串；同时传 source 和 reference_resource_type" },
@@ -215,7 +215,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: "get_note_transcript",
-    description: "直接读取录音台、录音卡及录音、会议或课堂笔记的转写原文；设备来源先用list_notes.source定位。没有转写时明确返回不可用，不用AI总结代替。",
+    description: "直接读取录音台、录音卡、耳机及录音、会议或课堂笔记的转写原文；设备来源先用list_notes.source定位。没有转写时明确返回不可用，不用AI总结代替。",
     inputSchema: { type: "object" as const, properties: { id: { type: ["string", "number"], description: "笔记 ID，推荐十进制字符串" } }, required: ["id"] },
   },
   {

@@ -56,7 +56,7 @@
 
 几点说明：
 
-- 录音台的笔记用 `list_notes` 的 `source=vendor_moan` 查，录音卡用 `getseed`
+- 使用 `list_notes` 的 `source` 筛选设备。录音卡用 `getseed`，录音台用 `recording_station`，耳机用 `earphones`。旧值 `vendor_moan`（录音台）、`earclip`（耳机）仍可直接传入，无需重复查询。个人授权无需登记 SN。查设备全部笔记时只指定来源，用户明确要求笔记类型时再加 `note_type`。
 - 长笔记先用 `get_note_outline` 看目录，再用 `read_note_section` 按段读，不用整篇拉取
 - 只能新建文字、链接、图片笔记；录音等类型只能在 App 或网页端创建，这里只能读
 - 删除是移入回收站，可以在 App 里恢复
