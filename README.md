@@ -34,6 +34,10 @@
 
 不要把 API Key 写进会提交到代码仓库的文件。
 
+## 笔记列表与详情
+
+`list_notes` 和 `get_note` 均支持可选字段。工具声明支持时，列表和详情可选 `include="classification,read_status"`，也可按需单选。不传保持旧版行为。翻页保留字段选择、原筛选条件和页大小。按来源和类型筛选时，优先使用每条笔记的 `classification.source` 和 `classification.note_type`，中文名称仅用于展示。旧版 `source` 仍可能返回 `vendor_moan`（录音台）或 `earclip`（耳机），与 `recording_station`、`earphones` 分别等价。分类缺失时保留原字段，不能据此断定笔记没有设备来源。`applied_filters` 描述整次查询生效的筛选条件。`partial=true` 时根据 `warnings` 说明哪些数据未能取得，不能当成确实为空。
+
 ## 能做什么
 
 接好后直接对 AI 说，例如：
