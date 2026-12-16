@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {decimalID} from "./experience";
 
+export const noteInclude = z.enum(["classification", "read_status", "classification,read_status", "read_status,classification"]);
 const text = z.string().trim().min(1);
 const integer = z.number().int().positive();
 const times = ["created_from", "created_to", "edited_from", "edited_to", "record_updated_from", "record_updated_to"] as const;
@@ -16,7 +17,7 @@ export const noteSelectors = {
   record_updated_from: text.optional(), record_updated_to: text.optional(),
 };
 export type NoteDiscoveryOptions = z.infer<ReturnType<typeof noteSchema>>;
-function noteSchema() { return z.object({ ...noteSelectors, response_mode:z.literal("compact").optional(), page: integer.optional(), cursor: z.string().min(1).optional() }).strict(); }
+function noteSchema() { return z.object({ ...noteSelectors, include: noteInclude.optional(), response_mode:z.literal("compact").optional(), page: integer.optional(), cursor: z.string().min(1).optional() }).strict(); }
 const lookupSchema = z.object({ page: integer.optional(), scope: z.enum(["DEFAULT", "CUSTOMER", "BOOKSPACE", "TEAMSPACE"]).optional(), query: text.optional(), author: text.optional(), book_id: text.optional(), page_size: integer.max(100).optional() }).strict();
 export type LookupOptions = z.infer<typeof lookupSchema>;
 export type DiscoveryKind = "notes" | "topicNotes" | "topics" | "detail" | "references";
@@ -48,7 +49,7 @@ export function discoveryContract(kind: DiscoveryKind, input: Record<string, unk
   let params: Record<string, unknown>;
   const filters: Record<string, string> = {};
   if (kind === "detail") {
-    params = z.object({ id: z.union([text, z.number().int().safe()]), image_quality: z.enum(["original"]).optional() }).strict().parse(values);
+    params = z.object({ id: z.union([text, z.number().int().safe()]), include: noteInclude.optional(), image_quality: z.enum(["original"]).optional() }).strict().parse(values);
     return { params, filters, capabilities: ["note.reference.v1"], kind };
   }
   if (kind === "references") {
@@ -64,6 +65,7 @@ export function discoveryContract(kind: DiscoveryKind, input: Record<string, unk
     if(params.title!==undefined)params.title_match??="exact";
     else if(params.title_match!==undefined)throw new Error("title_match requires title");
     if(params.tag_id){if(decimalID(String(params.tag_id))!==params.tag_id||params.reference_course_id)throw new Error("invalid tag ID or incompatible course filter");}
+    if (kind === "topicNotes" && params.include) throw new Error("include is only supported by list_notes and get_note");
     if (kind === "topicNotes" && params.response_mode) throw new Error("compact mode is supported by list_notes, not list_topic_notes");
     if (kind === "topicNotes" && !params.topic_id) throw new Error("topic_id is required");
     if (params.page && (!params.topic_id || params.cursor)) throw new Error("page requires topic_id and cannot be combined with cursor");
@@ -80,7 +82,7 @@ export function discoveryContract(kind: DiscoveryKind, input: Record<string, unk
     for (const key of times) if (typeof params[key] === "string") { const t = timestamp(params[key] as string); params[key] = t.text; epochs[key] = t.epoch; }
     for (const prefix of ["created", "edited", "record_updated"]) if (epochs[prefix + "_from"] !== undefined && epochs[prefix + "_to"] !== undefined && epochs[prefix + "_from"] >= epochs[prefix + "_to"]) throw new Error("time interval must have from < to");
   }
-  for (const [key, value] of Object.entries(params)) if (!["cursor", "page", "page_size", "response_mode"].includes(key)) filters[key] = String(value);
+  for (const [key, value] of Object.entries(params)) if (!["cursor", "page", "page_size", "response_mode", "include"].includes(key)) filters[key] = String(value);
   const capabilities = ["pagination.v1"];
   if(kind==="references")capabilities.push("reference.resources.v1");
   else if (kind === "topics") capabilities.push("knowledge.lookup.v1");

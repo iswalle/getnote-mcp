@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { noteInclude } from "./discovery";
 import {profileTools} from "./profile-tools";
 import {noUserArgs} from "./profile-input";
 /**
@@ -131,6 +132,10 @@ function snowflakeID(value: unknown, field: string): string | number {
 
 // ─── Tool Definitions ────────────────────────────────────────────────────────
 
+const noteIncludeProperty = {
+  type: "string", enum: [...noteInclude.options],
+  description: "可选。classification 返回公开来源和笔记类型，read_status 用 partial 和 warnings 提示附属数据缺失。翻页时保持原值。",
+};
 const noteDiscoveryProperties = {
  title:{type:"string",description:"笔记标题原样匹配，与其他条件AND；不做语义搜索"},
  title_match:{type:"string",enum:["exact","prefix","contains"],description:"默认exact；需title；百分号与下划线按字面匹配"},
@@ -180,6 +185,7 @@ const TOOLS: Tool[] = [
       type: "object" as const,
       properties: {
         ...noteDiscoveryProperties,
+        include: noteIncludeProperty,
         response_mode:{type:"string",enum:["compact"],description:"精简定位信息，推荐首屏page_size=10；不传保持旧行为"},
         cursor: {
           type: "string",
@@ -199,6 +205,7 @@ const TOOLS: Tool[] = [
           type: ["string", "number"],
           description: "笔记 ID。必须优先传十进制字符串；仅为兼容旧调用接受 JavaScript 安全整数",
         },
+        include: noteIncludeProperty,
         image_quality: {
           type: "string",
           enum: ["original"],
@@ -901,7 +908,7 @@ async function handleTool(
     case "get_note_outline": return client.getNoteOutline(outlineInput.parse(input).id);
     case "read_note_section": return client.readNoteSection(sectionInput.parse(input));
     case "get_note": {
-      return client.getNote(snowflakeID(input.id, "id"), input.image_quality as string | undefined);
+      return client.getNote(snowflakeID(input.id, "id"), input.image_quality as string | undefined, input.include as string | undefined);
     }
     case "get_note_original": {
       const result = await client.getNote(snowflakeID(input.id, "id"));

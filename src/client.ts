@@ -362,8 +362,8 @@ export class GetNoteClient {
     return this.request<BatchDetailResp>("POST","/resource/note/batch-detail",undefined,normalizeBatch(body));
   }
 
-  async getNote(id: string | number, image_quality?: string) {
-    return this.request<GetNoteResp>("GET", "/resource/note/detail", { id, image_quality });
+  async getNote(id: string | number, image_quality?: string, include?: string) {
+    return this.request<GetNoteResp>("GET", "/resource/note/detail", { id, image_quality, include });
   }
 
   async saveNote(body: SaveNoteReq) {
@@ -684,6 +684,7 @@ export interface DiscoveryMetadata {
   metadata_state?: { reference: string; topics: string };
 }
 export interface DiscoveryResponse {
+  partial?: boolean;
   total_scope?:string;
   meta?: { capabilities: string[]; timestamp?: number };
   pagination?: { mode: "page" | "cursor"; page: number | null; page_size: number; returned_count: number; total_count: number | null; has_more: boolean; next_page: number | null; next_cursor: string | null };
@@ -692,6 +693,7 @@ export interface DiscoveryResponse {
 }
 
 export interface NoteItem extends DiscoveryMetadata {
+  classification?: { source?: string; source_name?: string; note_type?: string; note_type_name?: string };
   /**
    * Note ID. Returned as string because the actual values exceed
    * Number.MAX_SAFE_INTEGER. See parseJsonPreservingLargeIntegerStrings.
